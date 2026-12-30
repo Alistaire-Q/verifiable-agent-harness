@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -644,7 +645,8 @@ def test_opencode_cli_env_forwards_user_config_without_unrelated_secrets(
     for key, value in forwarded.items():
         assert env[key] == value
     assert "PATH" in env
-    assert "SYSTEMROOT" in env
+    if os.name == "nt":
+        assert "SYSTEMROOT" in env
     assert "OPENROUTER_API_KEY" not in env
     assert "UNRELATED_SECRET" not in env
 
