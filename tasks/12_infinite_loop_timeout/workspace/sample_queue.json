@@ -1,0 +1,11 @@
+{
+  "start": "a",
+  "max_steps": 1000,
+  "next_map": {
+    "a": "b",
+    "b": "c",
+    "c": "a",
+    "d": "e",
+    "e": null
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "model": "offline-mock-replay",
+  "steps": [
+    {
+      "action": "read_file",
+      "path": "summary.py"
+    },
+    {
+      "action": "write_file",
+      "path": "summary.py",
+      "content": "\"\"\"Deterministic transaction aggregation and anomaly detection.\"\"\"\n\nfrom __future__ import annotations\n\nimport csv\nfrom pathlib import Path\n\n\ndef summarize(csv_path: str | Path) -> dict:\n    count = 0\n    totals: dict[str, int] = {}\n    anomalies: set[str] = set()\n    with open(csv_path, \"r\", encoding=\"utf-8\", newline=\"\") as handle:\n        reader = csv.DictReader(handle)\n        for row in reader:\n            amount = int(row[\"amount\"])\n            if row[\"status\"] == \"completed\":\n                count += 1\n                category = row[\"category\"]\n                totals[category] = totals.get(category, 0) + amount\n            if row[\"status\"] == \"flagged\" or amount <= 0:\n                anomalies.add(row[\"tx_id\"])\n    return {\n        \"count\": count,\n        \"total_by_category\": dict(sorted(totals.items())),\n        \"anomalies\": sorted(anomalies),\n    }\n"
+    },
+    {
+      "action": "finish",
+      "summary": "Compute completed totals and anomaly ids deterministically."
+    }
+  ]
+}

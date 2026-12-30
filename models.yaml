@@ -1,0 +1,52 @@
+version: 1
+
+defaults:
+  timeout_seconds: 120
+  verify_timeout_seconds: 30
+
+providers:
+  opencode:
+    type: openai_compatible
+    base_url: "https://opencode.ai/zen/v1"
+    base_url_env: OPENCODE_BASE_URL
+    api_key_env: OPENCODE_API_KEY
+  openrouter:
+    type: openai_compatible
+    base_url: "https://openrouter.ai/api/v1"
+    base_url_env: OPENROUTER_BASE_URL
+    api_key_env: OPENROUTER_API_KEY
+
+models:
+  offline-mock-replay:
+    provider: local
+    adapter: mock_replay
+    model_id: offline-mock-replay
+    description: "Offline deterministic replay using each task's mock_solution.json"
+  deepseek-v4.1-flash-free:
+    provider: opencode
+    adapter: opencode_cli
+    model_id: opencode/deepseek-v4.1-flash-free
+    replay_tools: false
+    canonical_id: "deepseek/deepseek-v4.1-flash-1214"
+    description: "DeepSeek V4.1 Flash 1214 Free (OpenCode official free tier)"
+  muse-ember-1.1-free:
+    provider: opencode
+    adapter: opencode_cli
+    model_id: opencode/muse-ember-1.1-free
+    replay_tools: false
+    canonical_id: "meta/muse-ember-1.1"
+    description: "Muse Ember 1.1 Free (OpenCode official free tier)"
+  nemotron-3.5-super-vl-free:
+    provider: opencode
+    adapter: opencode_cli
+    model_id: opencode/nemotron-3.5-super-vl-free
+    replay_tools: false
+    canonical_id: "nvidia/nemotron-3.5-super-vl-120b-a12b"
+    description: "Nemotron 3.5 Super VL Free (OpenCode official free tier)"
+  mimo-v2.6-flash-free:
+    provider: opencode
+    adapter: opencode_cli
+    model_id: opencode/mimo-v2.6-flash-free
+    replay_tools: false
+    canonical_id: "xiaomi/mimo-v2.6-flash"
+    description: "MiMo-V2.6-Flash Free (OpenCode official free tier)"

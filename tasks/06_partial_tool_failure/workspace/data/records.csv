@@ -1,0 +1,7 @@
+﻿id,name,status,amount
+1,alpha,active,100
+2,beta,inactive,50
+3,gamma,active,250
+4,delta,pending,75
+5,epsilon,active,125
+6,zeta,inactive,10

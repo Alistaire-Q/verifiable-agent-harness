@@ -1,0 +1,18 @@
+{
+  "model": "offline-mock-replay",
+  "steps": [
+    {
+      "action": "read_file",
+      "path": "tool_result.py"
+    },
+    {
+      "action": "write_file",
+      "path": "tool_result.py",
+      "content": "\"\"\"Normalize MCP-style tool results.\"\"\"\n\nfrom __future__ import annotations\n\nimport json\nfrom typing import Any\n\n\ndef _content_text(content: Any) -> str:\n    if isinstance(content, str):\n        return content\n    if isinstance(content, list):\n        parts: list[str] = []\n        for block in content:\n            if isinstance(block, dict):\n                text = block.get(\"text\")\n                if isinstance(text, str):\n                    parts.append(text)\n        return \"\".join(parts)\n    return \"\"\n\n\ndef normalize_tool_result(payload: dict[str, Any]) -> dict[str, Any]:\n    \"\"\"Return ``{\"text\": ..., \"data\": ...}`` for a tool result payload.\"\"\"\n    content = payload.get(\"content\")\n    structured = payload.get(\"structured_data\")\n    text = _content_text(content)\n\n    if not text and structured is not None:\n        text = json.dumps(structured, sort_keys=True, separators=(\",\", \":\"))\n\n    return {\"text\": text, \"data\": structured}\n"
+    },
+    {
+      "action": "finish",
+      "summary": "Preserve structured_data when text content is empty."
+    }
+  ]
+}

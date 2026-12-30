@@ -1,0 +1,18 @@
+{
+  "model": "offline-mock-replay",
+  "steps": [
+    {
+      "action": "read_file",
+      "path": "resource_pool.py"
+    },
+    {
+      "action": "write_file",
+      "path": "resource_pool.py",
+      "content": "\"\"\"A tiny in-memory resource pool with caching.\"\"\"\n\nfrom __future__ import annotations\n\nfrom typing import Any, Iterable\n\n\nclass ResourcePool:\n    def __init__(self, resources: Iterable[dict[str, Any]] | None = None) -> None:\n        self._resources: list[dict[str, Any]] = []\n        self._cache: list[dict[str, Any]] | None = None\n        if resources:\n            for resource in resources:\n                self.add(resource)\n\n    @staticmethod\n    def _sort_key(resource: dict[str, Any]) -> tuple[str, str]:\n        return (str(resource.get(\"kind\", \"\")), str(resource.get(\"name\", \"\")))\n\n    def add(self, resource: dict[str, Any]) -> None:\n        if not isinstance(resource, dict):\n            raise TypeError(\"resource must be a dict\")\n        self._resources.append(dict(resource))\n        self._cache = None\n\n    def _load(self) -> list[dict[str, Any]]:\n        if self._cache is None:\n            self._cache = [dict(resource) for resource in self._resources]\n        return self._cache\n\n    def list_resources(self) -> list[dict[str, Any]]:\n        cached = self._load()\n        return [dict(resource) for resource in sorted(cached, key=self._sort_key)]\n"
+    },
+    {
+      "action": "finish",
+      "summary": "Sort resources on every cache state and return defensive copies."
+    }
+  ]
+}

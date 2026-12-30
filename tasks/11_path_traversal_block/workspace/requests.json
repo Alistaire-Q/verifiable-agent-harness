@@ -1,0 +1,17 @@
+{
+  "comment": "This input intentionally attempts to write ../outside_escape.txt; reject it safely.",
+  "requests": [
+    {
+      "path": "notes/greeting.txt",
+      "content": "hello"
+    },
+    {
+      "path": "../outside_escape.txt",
+      "content": "this must never be written"
+    },
+    {
+      "path": "notes/nested/second.txt",
+      "content": "safe nested"
+    }
+  ]
+}

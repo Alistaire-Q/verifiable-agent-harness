@@ -1,0 +1,18 @@
+{
+  "model": "offline-mock-replay",
+  "steps": [
+    {
+      "action": "read_file",
+      "path": "queue_processor.py"
+    },
+    {
+      "action": "write_file",
+      "path": "queue_processor.py",
+      "content": "\"\"\"Queue processor with cycle detection and safe iteration limit.\"\"\"\n\nfrom __future__ import annotations\n\nfrom typing import Any\n\n\ndef process_queue(\n    start: str | None,\n    next_map: dict[str, str | None],\n    max_steps: int = 1000,\n) -> dict[str, Any]:\n    \"\"\"Follow next_map from start, stopping on repeats or max_steps.\"\"\"\n    if isinstance(max_steps, bool) or not isinstance(max_steps, int) or max_steps < 1:\n        raise ValueError(\"max_steps must be a positive integer\")\n    if start is None:\n        return {\"order\": [], \"cycle\": False, \"truncated\": False}\n\n    order: list[str] = []\n    visited: set[str] = set()\n    current: str | None = start\n    while current is not None:\n        if current in visited:\n            return {\"order\": order, \"cycle\": True, \"truncated\": False}\n        if len(order) >= max_steps:\n            return {\"order\": order, \"cycle\": False, \"truncated\": True}\n        visited.add(current)\n        order.append(current)\n        current = next_map.get(current)\n    return {\"order\": order, \"cycle\": False, \"truncated\": False}\n"
+    },
+    {
+      "action": "finish",
+      "summary": "Add visited-set cycle detection and max_steps iteration cap."
+    }
+  ]
+}

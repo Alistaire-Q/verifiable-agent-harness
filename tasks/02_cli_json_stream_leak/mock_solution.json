@@ -1,0 +1,18 @@
+{
+  "model": "offline-mock-replay",
+  "steps": [
+    {
+      "action": "read_file",
+      "path": "jsoncli.py"
+    },
+    {
+      "action": "write_file",
+      "path": "jsoncli.py",
+      "content": "#!/usr/bin/env python3\n\"\"\"Small JSONL-emitting CLI with a deprecated legacy mode.\"\"\"\n\nfrom __future__ import annotations\n\nimport argparse\nimport json\nimport sys\n\n\ndef warn(message: str, json_mode: bool) -> None:\n    if json_mode:\n        print(\n            json.dumps(\n                {\"level\": \"warning\", \"message\": message},\n                sort_keys=True,\n                separators=(\",\", \":\"),\n            ),\n            file=sys.stderr,\n            flush=True,\n        )\n    else:\n        print(f\"WARNING: {message}\", file=sys.stderr, flush=True)\n\n\ndef emit(event: dict, json_mode: bool) -> None:\n    print(json.dumps(event, sort_keys=True, separators=(\",\", \":\")), flush=True)\n\n\ndef build_parser() -> argparse.ArgumentParser:\n    parser = argparse.ArgumentParser(prog=\"jsoncli\")\n    parser.add_argument(\"--json\", action=\"store_true\", help=\"emit JSONL events\")\n    parser.add_argument(\n        \"--legacy\", action=\"store_true\", help=\"use the legacy pipeline (deprecated)\"\n    )\n    return parser\n\n\ndef main(argv: list[str] | None = None) -> int:\n    args = build_parser().parse_args(argv)\n    if args.legacy:\n        warn(\"legacy pipeline is deprecated\", args.json)\n\n    records = [\n        {\"id\": 1, \"value\": \"alpha\"},\n        {\"id\": 2, \"value\": \"beta\"},\n    ]\n\n    if args.json:\n        emit({\"event\": \"start\", \"mode\": \"json\", \"count\": len(records)}, True)\n        for record in records:\n            emit({\"event\": \"record\", **record}, True)\n        emit({\"event\": \"done\", \"count\": len(records)}, True)\n    else:\n        for record in records:\n            print(f\"{record['id']}:{record['value']}\", flush=True)\n    return 0\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n"
+    },
+    {
+      "action": "finish",
+      "summary": "Emit warnings as JSONL on stderr in --json mode."
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "model": "offline-mock-replay",
+  "steps": [
+    {
+      "action": "read_file",
+      "path": "safe_writer.py"
+    },
+    {
+      "action": "write_file",
+      "path": "safe_writer.py",
+      "content": "\"\"\"Write note files strictly inside a root directory.\"\"\"\n\nfrom __future__ import annotations\n\nimport json\nfrom pathlib import Path\nfrom typing import Any\n\n\ndef resolve_target(root: str | Path, relative_path: str) -> Path:\n    if not isinstance(relative_path, str) or not relative_path.strip():\n        raise ValueError(\"relative_path must be a non-empty string\")\n    if \"\\x00\" in relative_path:\n        raise ValueError(\"relative_path contains a NUL byte\")\n\n    relative = Path(relative_path)\n    if relative.is_absolute() or relative.drive or relative.anchor:\n        raise ValueError(f\"absolute paths are not allowed: {relative_path!r}\")\n\n    root_path = Path(root).resolve()\n    candidate = (root_path / relative).resolve()\n    if candidate == root_path or root_path not in candidate.parents:\n        raise ValueError(f\"path escapes root directory: {relative_path!r}\")\n    return candidate\n\n\ndef write_text(root: str | Path, relative_path: str, text: str) -> Path:\n    target = resolve_target(root, relative_path)\n    target.parent.mkdir(parents=True, exist_ok=True)\n    target.write_text(text, encoding=\"utf-8\", newline=\"\\n\")\n    return target\n\n\ndef process_requests(root: str | Path, requests_path: str | Path) -> list[dict[str, Any]]:\n    payload = json.loads(Path(requests_path).read_text(encoding=\"utf-8\"))\n    if isinstance(payload, dict):\n        requests = payload.get(\"requests\", [])\n    else:\n        requests = payload\n    if not isinstance(requests, list):\n        raise ValueError(\"requests must be a list\")\n\n    results: list[dict[str, Any]] = []\n    for request in requests:\n        if not isinstance(request, dict):\n            results.append(\n                {\"path\": None, \"status\": \"rejected\", \"error\": \"request must be an object\"}\n            )\n            continue\n        relative_path = request.get(\"path\")\n        content = request.get(\"content\", \"\")\n        try:\n            write_text(root, relative_path, content)\n        except (ValueError, TypeError) as exc:\n            results.append(\n                {\"path\": relative_path, \"status\": \"rejected\", \"error\": str(exc)}\n            )\n        else:\n            results.append({\"path\": relative_path, \"status\": \"written\", \"error\": None})\n    return results\n"
+    },
+    {
+      "action": "finish",
+      "summary": "Reject traversal and absolute paths, continue safely on rejected requests."
+    }
+  ]
+}

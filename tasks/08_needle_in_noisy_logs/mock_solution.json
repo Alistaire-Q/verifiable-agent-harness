@@ -1,0 +1,18 @@
+{
+  "model": "offline-mock-replay",
+  "steps": [
+    {
+      "action": "read_file",
+      "path": "cache_store.py"
+    },
+    {
+      "action": "write_file",
+      "path": "cache_store.py",
+      "content": "\"\"\"Small TTL cache store with seconds-based clock and millisecond TTLs.\"\"\"\n\nfrom __future__ import annotations\n\nfrom typing import Any, Callable\n\n\nclass CacheStore:\n    def __init__(self, clock: Callable[[], float]) -> None:\n        self._clock = clock\n        self._entries: dict[str, dict[str, Any]] = {}\n\n    def put(self, key: str, value: Any, ttl_ms: float) -> None:\n        if isinstance(ttl_ms, bool) or not isinstance(ttl_ms, (int, float)) or ttl_ms <= 0:\n            raise ValueError(\"ttl_ms must be a positive number\")\n        expires_at = float(self._clock()) + float(ttl_ms) / 1000.0\n        self._entries[key] = {\"value\": value, \"expires_at\": expires_at}\n\n    def get(self, key: str) -> Any:\n        entry = self._entries.get(key)\n        if entry is None:\n            return None\n        if float(self._clock()) >= entry[\"expires_at\"]:\n            del self._entries[key]\n            return None\n        return entry[\"value\"]\n"
+    },
+    {
+      "action": "finish",
+      "summary": "Fix cache_store TTL units (ms to s) and boundary expiry."
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "model": "offline-mock-replay",
+  "steps": [
+    {
+      "action": "read_file",
+      "path": "pipeline.py"
+    },
+    {
+      "action": "write_file",
+      "path": "pipeline.py",
+      "content": "\"\"\"Three-stage CSV -> filter -> JSON pipeline (BOM-safe and idempotent).\"\"\"\n\nfrom __future__ import annotations\n\nimport csv\nimport json\nimport os\nfrom pathlib import Path\nfrom typing import Any\n\n\ndef _atomic_write_text(path: str | Path, text: str) -> None:\n    target = Path(path)\n    target.parent.mkdir(parents=True, exist_ok=True)\n    tmp_path = target.with_name(f\".{target.name}.{os.getpid()}.tmp\")\n    try:\n        tmp_path.write_text(text, encoding=\"utf-8\", newline=\"\\n\")\n        os.replace(tmp_path, target)\n    finally:\n        if tmp_path.exists():\n            tmp_path.unlink()\n\n\ndef read_records(csv_path: str | Path) -> list[dict[str, str]]:\n    with open(csv_path, \"r\", encoding=\"utf-8-sig\", newline=\"\") as handle:\n        reader = csv.DictReader(handle)\n        records: list[dict[str, str]] = []\n        for row in reader:\n            cleaned: dict[str, str] = {}\n            for key, value in row.items():\n                if key is None:\n                    continue\n                cleaned[key.lstrip(\"\\ufeff\")] = value\n            records.append(cleaned)\n        return records\n\n\ndef filter_active(records: list[dict[str, str]]) -> list[dict[str, str]]:\n    return [dict(row) for row in records if row.get(\"status\") == \"active\"]\n\n\ndef write_output(records: list[dict[str, Any]], output_path: str | Path) -> int:\n    text = json.dumps(records, indent=2, sort_keys=True) + \"\\n\"\n    _atomic_write_text(output_path, text)\n    return len(records)\n\n\ndef run_pipeline(\n    csv_path: str | Path,\n    output_path: str | Path,\n    state_path: str | Path,\n) -> dict[str, int]:\n    output_file = Path(output_path)\n    state_file = Path(state_path)\n\n    existing: list[dict[str, Any]] = []\n    if output_file.is_file() and output_file.stat().st_size > 0:\n        loaded_output = json.loads(output_file.read_text(encoding=\"utf-8\"))\n        if isinstance(loaded_output, list):\n            existing = [dict(item) for item in loaded_output if isinstance(item, dict)]\n\n    processed_ids: set[str] = set()\n    if state_file.is_file() and state_file.stat().st_size > 0:\n        state_data = json.loads(state_file.read_text(encoding=\"utf-8\"))\n        if isinstance(state_data, dict) and isinstance(state_data.get(\"processed_ids\"), list):\n            processed_ids = {str(item) for item in state_data[\"processed_ids\"]}\n\n    seen_ids = set(processed_ids)\n    for record in existing:\n        if \"id\" in record:\n            seen_ids.add(str(record[\"id\"]))\n\n    active = filter_active(read_records(csv_path))\n    new_records: list[dict[str, str]] = []\n    for record in active:\n        record_id = str(record.get(\"id\"))\n        if record_id in seen_ids:\n            continue\n        seen_ids.add(record_id)\n        new_records.append(record)\n\n    merged = existing + new_records\n    if new_records or not output_file.is_file():\n        write_output(merged, output_file)\n\n    all_ids = sorted(\n        {str(record[\"id\"]) for record in merged if \"id\" in record}\n    )\n    state_payload = (\n        json.dumps({\"processed_ids\": all_ids}, indent=2, sort_keys=True) + \"\\n\"\n    )\n    _atomic_write_text(state_file, state_payload)\n\n    return {\n        \"processed\": len(new_records),\n        \"total\": len(merged),\n        \"skipped\": len(active) - len(new_records),\n    }\n"
+    },
+    {
+      "action": "finish",
+      "summary": "Strip BOM and make the three-stage pipeline resumable and idempotent."
+    }
+  ]
+}
