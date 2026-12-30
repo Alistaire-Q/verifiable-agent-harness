@@ -1,6 +1,7 @@
 ﻿# Verifiable Agent Harness
 
-[![CI](https://github.com)](https://github.com) [![Hugging Face Dataset](https://shields.io)](https://huggingface.co/datasets/Alistaire-1/verifiable-agent-harness-results)
+[![Hugging Face Dataset](https://shields.io)](https://huggingface.co)
+
 
 Deterministic evaluation harness and sandbox runner for benchmarking AI coding agents across **multi-file repair**, **tool-calling schema recovery**, **noisy context retrieval**, and **sandbox safety boundaries**.
 
