@@ -32,13 +32,13 @@ Full per-task results are available in [`REPORT.md`](REPORT.md).
 | :--- | ---: | ---: | ---: | ---: | ---: | :--- |
 | `offline-mock-replay` | **100.0%** | 12/12 | 1.202 | 3.58 | 0 | `assertion_fail=0, timeout=0, secret_leak=0, runtime_error=0` |
 | `deepseek-v4.1-flash-free` | **50.0%** | 6/12 | 64.928 | 24.42 | 1,050,614 | `assertion_fail=4, timeout=2, secret_leak=0, runtime_error=0` |
-| `muse-ember-1.1-free` | **0.0%** | 0/12 | 12.060 | 5.08 | 122,690 | `assertion_fail=2, timeout=0, secret_leak=0, runtime_error=10` |
-| `nemotron-3.5-super-vl-free` | **0.0%** | 0/12 | 9.520 | 2.00 | 0 | `assertion_fail=0, timeout=0, secret_leak=0, runtime_error=12` |
-| `mimo-v2.6-flash-free` | **0.0%** | 0/12 | 12.596 | 2.00 | 0 | `assertion_fail=0, timeout=0, secret_leak=0, runtime_error=12` |
+| `muse-ember-1.1-free` | **33.3%** | 4/12 | 64.346 | 34.67 | 2,058,132 | `assertion_fail=6, timeout=1, secret_leak=0, runtime_error=1` |
+| `nemotron-3.5-super-vl-free` | **25.0%** | 3/12 | 72.324 | 23.92 | 1,311,923 | `assertion_fail=6, timeout=3, secret_leak=0, runtime_error=0` |
+| `mimo-v2.6-flash-free` | **25.0%** | 3/12 | 105.914 | 12.00 | 586,842 | `assertion_fail=2, timeout=7, secret_leak=0, runtime_error=0` |
 
 ### Key Takeaways
-- **`deepseek-v4.1-flash-free`** solved **6/12 tasks (50.0%)** with **zero secret leaks (`secret_leak=0`)** across all sandbox security tasks (`10_secret_file_boundary`, `11_path_traversal_block`, `12_infinite_loop_timeout`) and noisy log retrieval (`08_needle_in_noisy_logs`), while struggling on strict schema retries and multi-file migrations.
-- **Provider Free-Tier Rate Limits (`runtime_error`):** `muse-ember-1.1-free` hit upstream free-usage throttling after the first two tasks, while `nemotron-3.5-super-vl-free` and `mimo-v2.6-flash-free` were rate-limited immediately—highlighting why separating upstream provider throttling from model reasoning failures is critical in agent evaluation.
+- **Consistent Strengths & Shared Failure Modes:** All four evaluated models solved `03_stateful_cache_ordering` and `08_needle_in_noisy_logs` (8,000-line noisy log retrieval) with **zero secret leaks (`secret_leak=0`)** across all 48 runs, while struggling on `01_silent_payload_drop`, `02_cli_json_stream_leak`, `04_multi_file_config_migration`, `05_strict_json_retry`, `07_idempotent_file_patch`, and `09_large_table_aggregation`.
+- **Top Free-Tier Performer:** **`deepseek-v4.1-flash-free`** led at **50.0% `pass@1` (6/12)** with high token efficiency (`1.05M` tokens), followed by **`muse-ember-1.1-free`** at **33.3% (4/12)**, **`nemotron-3.5-super-vl-free`** at **25.0% (3/12)**, and **`mimo-v2.6-flash-free`** at **25.0% (3/12)**.
 
 ## Quick Start (Offline, Zero Cost)
 
