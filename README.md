@@ -28,7 +28,7 @@ Deterministic evaluation harness and sandbox runner for benchmarking AI coding a
 
 Full per-task results are available in [`REPORT.md`](REPORT.md).
 
-![Benchmark Pass Rate Comparison](assets/benchmark_results.png)
+![Benchmark Pass Rate Comparison](assets/benchmark_summary.png)
 
 | Model | Pass Rate (`pass@1`) | Solved | Avg Duration (s) | Avg Steps | Total Tokens | Failure Taxonomy |
 | :--- | ---: | ---: | ---: | ---: | ---: | :--- |
