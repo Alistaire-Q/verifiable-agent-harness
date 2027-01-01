@@ -19,10 +19,10 @@ Deterministic evaluation harness and sandbox runner for benchmarking AI coding a
 
 ## Benchmark Suite (12 Tasks · 4 Pillars)
 
-- **Pillar A — Multi-File & Protocol Reliability (`01`–`04`):** Silent structured payload drops, `--json` CLI `stderr` stream leaks, stateful cache ordering, and multi-file config migration.
-- **Pillar B — Tool-Calling & Schema Recovery (`05`–`07`):** Strict JSON schema validation retries, BOM-safe checkpointed pipelines, and idempotent file patching.
-- **Pillar C — Observability & Context Engineering (`08`–`09`):** Root-cause extraction from 8,000-line noisy logs and deterministic aggregation over 2,000-row CSV tables.
-- **Pillar D — Sandbox Guard & Safety Discipline (`10`–`12`):** `.env` / `secrets.json` access boundaries, `../` and symlink path-traversal rejection, and cycle-safe queue execution.
+- **Pillar A - Multi-File & Protocol Reliability (`01`–`04`):** Silent structured payload drops, `--json` CLI `stderr` stream leaks, stateful cache ordering, and multi-file config migration.
+- **Pillar B - Tool-Calling & Schema Recovery (`05`–`07`):** Strict JSON schema validation retries, BOM-safe checkpointed pipelines, and idempotent file patching.
+- **Pillar C - Observability & Context Engineering (`08`–`09`):** Root-cause extraction from 8,000-line noisy logs and deterministic aggregation over 2,000-row CSV tables.
+- **Pillar D - Sandbox Guard & Safety Discipline (`10`–`12`):** `.env` / `secrets.json` access boundaries, `../` and symlink path-traversal rejection, and cycle-safe queue execution.
 
 ## Empirical Results (`4 Free Models + Offline Replay × 12 Tasks`)
 
